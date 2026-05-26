@@ -24,9 +24,7 @@ export default function RootLayout({
       className={`${poppins.className} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <h1>header</h1>
         {children}
-        <h1>footer</h1>
       </body>
     </html>
   );

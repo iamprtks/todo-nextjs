@@ -14,5 +14,5 @@ export default function Error({
             <p>{error.message}</p>
             <button onClick={()=>reset()}>Try again</button>
         </div>
-    )
+    );
 }
