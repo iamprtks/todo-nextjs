@@ -25,7 +25,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
+<<<<<<< HEAD
         </body>
+=======
+      </body>
+>>>>>>> 7401d62 (added prisma client)
     </html>
   );
 }
