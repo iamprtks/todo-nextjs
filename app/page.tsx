@@ -1,16 +1,51 @@
-import Image from "next/image";
-import Button from "./components/button";
+import TodoClient from "./components/todo-client";
+
+type Todo = {
+  id: string;
+  title: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type TodoApiResponse = {
+  success: boolean;
+  data?: Todo[];
+};
+
+const getBaseUrl = () => {
+  if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL;
+  return "http://localhost:3000";
+};
+
+async function getTodos(): Promise<Todo[]> {
+  try {
+    const res = await fetch(`${getBaseUrl()}/api/todos`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const json: TodoApiResponse = await res.json();
+    return json.success && json.data ? json.data : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function Home() {
-  const res= fetch('https://api.freeapi.app/api/v1/public/randomusers?page=1&limit=10')
-  const data = await (await res).json()
-  console.log(data)
+  const todos = await getTodos();
+
   return (
-    <div>
-      <h1>Home Page</h1>
-      <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Tenetur dolore aliquid, expedita ex 
-        nulla aut accusamus ab neque. Molestias, accusantium. Laborum sequi libero nobis deleniti, 
-        reprehenderit repudiandae exercitationem blanditiis. Blanditiis.</p>
-      <Button/>
-    </div>
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <section className="mx-auto max-w-3xl p-6 md:p-10">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl shadow-black/30 md:p-8">
+          <h1 className="text-3xl font-bold text-orange-400 md:text-4xl">
+            Todo API UI
+          </h1>
+          <p className="mt-2 text-sm text-zinc-300 md:text-base">
+            Server-rendered todos with client-side create and fetch-by-id actions.
+          </p>
+          <TodoClient initialTodos={todos} />
+        </div>
+      </section>
+    </main>
   );
 }
