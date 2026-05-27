@@ -5,6 +5,7 @@ import { FormEvent, useMemo, useState } from "react";
 type Todo = {
   id: string;
   title: string;
+  completed?: boolean;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -28,11 +29,10 @@ type Props = {
 export default function TodoClient({ initialTodos }: Props) {
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
   const [title, setTitle] = useState("");
-  const [todoId, setTodoId] = useState("");
-  const [foundTodo, setFoundTodo] = useState<Todo | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const todoCount = useMemo(() => todos.length, [todos]);
 
@@ -98,7 +98,6 @@ export default function TodoClient({ initialTodos }: Props) {
       }
 
       setTodos((prev) => prev.filter((t) => t.id !== id));
-      if (foundTodo?.id === id) setFoundTodo(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -106,42 +105,37 @@ export default function TodoClient({ initialTodos }: Props) {
     }
   };
 
-  const handleGetById = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!todoId.trim()) {
-      setError("Please enter a todo id.");
-      return;
-    }
-
+  const handleToggleCompleted = async (id: string, completed: boolean) => {
     try {
-      setLoading(true);
+      setUpdatingId(id);
       setError("");
-      setFoundTodo(null);
-
-      const res = await fetch(`/api/todos/${todoId.trim()}`, {
-        cache: "no-store",
+      const res = await fetch(`/api/todos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed }),
       });
-
       const json = await parseJsonSafe<TodoSingleResponse>(res);
-      if (!res.ok || !json?.success || !json?.data) {
-        throw new Error(json?.error || "Todo not found");
+
+      if (!res.ok || !json?.success || !json.data) {
+        throw new Error(json?.error || "Unable to update todo");
       }
 
-      setFoundTodo(json.data);
+      setTodos((prev) =>
+        prev.map((todo) =>
+          todo.id === id ? { ...todo, completed: json.data?.completed } : todo
+        )
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
-      setLoading(false);
+      setUpdatingId(null);
     }
   };
 
   return (
     <div className="mt-8 space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
-        <form
-          onSubmit={handleCreate}
-          className="rounded-xl border border-zinc-700 bg-zinc-800/80 p-4"
-        >
+      <div className="rounded-xl border border-zinc-700 bg-zinc-800/80 p-4">
+        <form onSubmit={handleCreate}>
           <h2 className="text-lg font-semibold text-orange-400">Create Todo</h2>
           <input
             className="mt-3 w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none ring-orange-400 placeholder:text-zinc-500 focus:ring-2"
@@ -156,31 +150,6 @@ export default function TodoClient({ initialTodos }: Props) {
           >
             {loading ? "Saving..." : "Add Todo"}
           </button>
-        </form>
-
-        <form
-          onSubmit={handleGetById}
-          className="rounded-xl border border-zinc-700 bg-zinc-800/80 p-4"
-        >
-          <h2 className="text-lg font-semibold text-orange-400">Get Todo By ID</h2>
-          <input
-            className="mt-3 w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none ring-orange-400 placeholder:text-zinc-500 focus:ring-2"
-            placeholder="Paste todo id"
-            value={todoId}
-            onChange={(e) => setTodoId(e.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-3 rounded-lg bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {loading ? "Searching..." : "Find Todo"}
-          </button>
-          {foundTodo && (
-            <p className="mt-3 rounded-md border border-orange-500/40 bg-zinc-900 px-3 py-2 text-sm text-orange-300">
-              Found: <span className="font-semibold">{foundTodo.title}</span>
-            </p>
-          )}
         </form>
       </div>
 
@@ -207,14 +176,26 @@ export default function TodoClient({ initialTodos }: Props) {
                 key={todo.id}
                 className="flex items-start justify-between gap-3 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2"
               >
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-zinc-100">{todo.title}</p>
-                  <p className="mt-1 truncate text-xs text-zinc-400">{todo.id}</p>
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(todo.completed)}
+                    onChange={(e) => handleToggleCompleted(todo.id, e.target.checked)}
+                    disabled={updatingId === todo.id}
+                    className="mt-1 h-4 w-4 cursor-pointer accent-orange-500 disabled:cursor-not-allowed"
+                  />
+                  <p
+                    className={`font-medium ${
+                      todo.completed ? "text-zinc-400 line-through" : "text-zinc-100"
+                    }`}
+                  >
+                    {todo.title}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDelete(todo.id)}
-                  disabled={deletingId === todo.id || loading}
+                  disabled={deletingId === todo.id || loading || updatingId === todo.id}
                   className="shrink-0 rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {deletingId === todo.id ? "Deleting..." : "Delete"}

@@ -40,9 +40,6 @@ export default async function Home() {
           <h1 className="text-3xl font-bold text-orange-400 md:text-4xl">
             Todo API UI
           </h1>
-          <p className="mt-2 text-sm text-zinc-300 md:text-base">
-            Server-rendered todos with client-side create and fetch-by-id actions.
-          </p>
           <TodoClient initialTodos={todos} />
         </div>
       </section>
