@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
@@ -13,11 +14,28 @@ export async function GET(_request: NextRequest, ctx: RouteContext) {
       where: {
         id,
       },
+=======
+import { NextRequest , NextResponse } from "next/server";
+import { prisma } from "@/lib/db"
+
+// @ts-ignore
+export async function GET(request: NextRequest,ctx: RouteContext<"/todos/[id]">
+) {
+  try {
+    // @ts-ignore
+    const { id } = await ctx.params
+
+    const todo = await prisma.todo.findUnique({
+      where: {
+        id: id
+      }
+>>>>>>> 61a4df9 (todo routes)
     });
 
     if (!todo) {
       return NextResponse.json(
         {
+<<<<<<< HEAD
           error: "todo not found",
         },
         { status: 404 }
@@ -27,10 +45,26 @@ export async function GET(_request: NextRequest, ctx: RouteContext) {
     return NextResponse.json({ success: true, data: todo }, { status: 200 });
   } catch (error) {
     console.log(error);
+=======
+          error: "todo not found"
+        },
+        { status: 404 }
+      )
+    }
+
+    return NextResponse.json(
+      { success: true, data: todo },
+      { status: 200 }
+    )
+
+  } catch (error) {
+    console.log(error)
+>>>>>>> 61a4df9 (todo routes)
 
     return NextResponse.json(
       {
         success: false,
+<<<<<<< HEAD
         error: "Failed to fetch todo",
       },
       { status: 500 }
@@ -103,5 +137,11 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext) {
       { success: false, error: "Failed to delete todo" },
       { status: 500 }
     );
+=======
+        error: "Failed to create todo"
+      },
+      { status: 500 }
+    )
+>>>>>>> 61a4df9 (todo routes)
   }
 }
