@@ -1,4 +1,6 @@
-//layout.tsx is entry point yhi pe build , compilation process hote
+// layout.tsx is entry point
+// yhi pe build , compilation process hote
+
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
@@ -25,11 +27,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-<<<<<<< HEAD
-        </body>
-=======
       </body>
->>>>>>> 7401d62 (added prisma client)
     </html>
   );
 }
